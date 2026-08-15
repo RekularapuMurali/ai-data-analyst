@@ -1,4 +1,6 @@
 import streamlit as st
+import textwrap
+from pathlib import Path
 from analyst import load_data, suggest_prompts, prompt_to_code, run_code, ask_llm
 
 # ── PAGE CONFIG ─────────────────────────────────────
@@ -10,125 +12,62 @@ st.set_page_config(
 )
 
 # ── LOAD CSS ────────────────────────────────────────
-def load_css(filepath):
-    with open(filepath) as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+def load_css(filepath: str = "styles.css"):
+    p = Path(__file__).parent / filepath
+    try:
+        text = p.read_text(encoding="utf-8")
+        st.markdown(f"<style>{text}</style>", unsafe_allow_html=True)
+    except Exception:
+        st.warning("Could not load styles.css; using default Streamlit styles.")
 
-load_css("styles.css")
+load_css()
 
 # ── HEADER ──────────────────────────────────────────
 st.markdown("""
-<div style="margin-bottom:3rem; padding: 2rem 0;">
-    <div class="main-title">AI Data Analyst</div>
-    <div class="subtitle">
-        💡 Intelligent • 📊 Explainable • ⚡ Fast Analytics
+<div class="app-header">
+    <div class="app-header-icon">📊</div>
+    <div class="app-header-text">
+        <div class="app-header-title">AI Data Analyst</div>
+        <div class="app-header-subtitle">Intelligent · Explainable · Fast Analytics</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
 # ── SIDEBAR ─────────────────────────────────────────
 with st.sidebar:
+    st.markdown('<div class="sidebar-brand">AI Data Analyst</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-tagline">Enterprise Analytics</div>', unsafe_allow_html=True)
 
+    use_llm = st.checkbox("Use Local LLM", value=False)
+    llm_model = st.text_input("LLM Model", value="llama3.1")
+
+    st.markdown("---")
+    st.markdown('<div class="sidebar-section-label">Workflow</div>', unsafe_allow_html=True)
     st.markdown("""
-    <div style="text-align:center; padding:1.5rem 0 2.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 2rem;">
-        <div style="font-size:3.5rem; margin-bottom:0.5rem;">📊</div>
-
-        <div style="
-            font-size:1.4rem;
-            font-weight:700;
-            margin-top:0.5rem;
-            color: #ffffff;
-            letter-spacing: -0.5px;
-        ">
-            AI Analyst
-        </div>
-
-        <div style="
-            font-size:0.8rem;
-            opacity:0.8;
-            letter-spacing:0.12em;
-            text-transform:uppercase;
-            margin-top: 0.5rem;
-            font-weight: 600;
-        ">
-            🤖 Claude / Ollama Powered
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown('<div style="color: rgba(255,255,255,0.85); font-weight: 700; font-size: 1rem; margin-bottom: 1rem; letter-spacing: 0.5px;">⚙️ Settings</div>', unsafe_allow_html=True)
-
-    use_llm = st.checkbox(
-        "Use Local LLM",
-        value=False
-    )
-
-    llm_model = st.text_input(
-        "LLM Model",
-        value="llama3.1",
-        placeholder="e.g., llama3.1, mistral"
-    )
-
-    st.markdown('<div style="margin: 2rem 0; padding: 1px 0; border-top: 1px solid rgba(255,255,255,0.15);"></div>', unsafe_allow_html=True)
-
-    st.markdown("""
-    <div style="margin-top: 1.5rem;">
-        <div style="
-            color: rgba(255,255,255,0.85);
-            font-weight: 700;
-            font-size: 0.95rem;
-            margin-bottom: 1rem;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        ">📘 Workflow</div>
-
-        <div style="
-            color: rgba(255,255,255,0.75);
-            font-size: 0.9rem;
-            line-height: 1.8;
-        ">
-        <div style="margin-bottom: 0.5rem;">1️⃣ Upload your dataset</div>
-        <div style="margin-bottom: 0.5rem;">2️⃣ Select suggested analysis</div>
-        <div style="margin-bottom: 0.5rem;">3️⃣ Or ask your own question</div>
-        <div>4️⃣ Run AI analysis instantly</div>
-        </div>
-    </div>
+    <ol class="sidebar-steps">
+        <li>Upload dataset</li>
+        <li>Pick suggested analysis</li>
+        <li>Run analysis</li>
+    </ol>
     """, unsafe_allow_html=True)
 
 # ── FILE UPLOAD ─────────────────────────────────────
 st.markdown('<div class="section-title">📁 Upload Dataset</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-subtitle">Drop in a CSV, Excel, or JSON file to start exploring — analysis and previews generate automatically.</div>', unsafe_allow_html=True)
 
-uploaded = st.file_uploader(
-    "Upload CSV, Excel, or JSON",
-    type=["csv", "xls", "xlsx", "json"],
-    label_visibility="collapsed"
-)
+ucol, _ = st.columns([3, 1])
+with ucol:
+    uploaded = st.file_uploader("Drag or click to upload (CSV, XLSX, JSON)", type=["csv", "xls", "xlsx", "json"], label_visibility="visible")
 
 if uploaded is None:
-
-    st.markdown("""
-    <div class="result-box" style="text-align:center; padding:3rem;">
-        <div style="font-size:4rem;">�</div>
-
-        <div style="
-            font-size:1.3rem;
-            font-weight:700;
-            margin-top:1rem;
-            color:#0B1F3A;
-        ">
-            Upload a dataset to begin
-        </div>
-
-        <div style="
-            color:#6B7280;
-            margin-top:0.5rem;
-        ">
-            Supports CSV, Excel and JSON files
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+    st.info("Upload a dataset to begin — supports CSV, Excel and JSON files.")
     st.stop()
+
+# Reset any "selected suggestion" left over from a previous dataset, since
+# suggested prompts reference column names that may not exist in the new file.
+if st.session_state.get('uploaded_name') != uploaded.name:
+    st.session_state['uploaded_name'] = uploaded.name
+    st.session_state.pop('selected_prompt', None)
 
 # ── LOAD DATA ───────────────────────────────────────
 try:
@@ -191,80 +130,45 @@ if 'df' in locals():
 
     with left:
 
+        def _clear_selected_prompt():
+            st.session_state.pop('selected_prompt', None)
+
         selected = st.selectbox(
             "Suggested Analysis",
-            suggestions
+            suggestions,
+            on_change=_clear_selected_prompt,
         )
 
         custom = st.text_area(
             "Custom Query",
             height=120,
-            placeholder="Example: Calculate monthly revenue growth trend..."
+            placeholder="Example: Calculate monthly revenue growth trend...",
+            on_change=_clear_selected_prompt,
         )
 
     with right:
 
         st.markdown("""
         <div class="result-box">
-            <div style="
-                font-weight:700;
-                margin-bottom:1.2rem;
-                color:#0B1F3A;
-                font-size: 1rem;
-                letter-spacing: -0.3px;
-            ">
-                💡 Suggested Prompts
-            </div>
+            <div class="panel-heading">💡 Suggested Prompts</div>
         """, unsafe_allow_html=True)
 
-        for i, s in enumerate(suggestions[:4], 1):
-            st.markdown(f"""
-            <div style="
-                background: linear-gradient(135deg, #f8fafd 0%, #f0f4fa 100%);
-                border-radius:12px;
-                padding:0.9rem;
-                margin-bottom:0.8rem;
-                font-size:0.85rem;
-                border:1px solid #e5eaf2;
-                line-height: 1.5;
-                color: #0B1F3A;
-                transition: all 0.3s ease;
-            "
-            onmouseover="this.style.background='linear-gradient(135deg, #f0f4fa 0%, #e8ecf5 100%)'; this.style.borderColor='#2c5aa0'; this.style.boxShadow='0 4px 12px rgba(44, 90, 160, 0.1)';"
-            onmouseout="this.style.background='linear-gradient(135deg, #f8fafd 0%, #f0f4fa 100%)'; this.style.borderColor='#e5eaf2'; this.style.boxShadow='none';"
-            >
-                <span style="color: #2c5aa0; font-weight: 700;">{i}.</span> {s[:70]}{"..." if len(s) > 70 else ""}
-            </div>
-            """, unsafe_allow_html=True)
+        # render suggestions as clickable buttons
+        for i, s in enumerate(suggestions[:8], 1):
+            key = f"suggest_{i}"
+            if st.button(f"{i}. {s}", key=key):
+                st.session_state['selected_prompt'] = s
 
-        st.markdown("</div>", unsafe_allow_html=True)
+    final_prompt = st.session_state.get('selected_prompt') or (custom.strip() if custom.strip() else selected)
 
-    final_prompt = custom.strip() if custom.strip() else selected
-
-    st.markdown(f"""
-    <div class="result-box" style="margin-top:1.5rem; border-left: 4px solid #2c5aa0;">
-        <div style="
-            font-size:0.8rem;
-            color:#5a6b85;
-            letter-spacing:0.1em;
-            text-transform:uppercase;
-            font-weight: 700;
-        ">
-            🔍 Active Query
-        </div>
-
-        <div style="
-            margin-top:0.8rem;
-            font-weight:600;
-            color:#0B1F3A;
-            line-height: 1.6;
-        ">
-            {final_prompt}
-        </div>
+    st.markdown(textwrap.dedent(f"""
+    <div class="result-box result-box--accent">
+        <div class="eyebrow-label">🔍 Active Query</div>
+        <div class="active-query-text">{final_prompt}</div>
     </div>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
-    run_clicked = st.button("▶ Run Analysis", use_container_width=True)
+    run_clicked = st.button("Run Analysis")
 
     # ── EXECUTE ─────────────────────────────────────────
     if run_clicked:
@@ -298,6 +202,7 @@ if 'df' in locals():
 
                     else:
                         st.error("LLM did not return executable Python.")
+                        st.stop()
 
                 else:
                     st.warning(
@@ -309,19 +214,17 @@ if 'df' in locals():
         st.markdown('<div class="section-title">📈 Results</div>', unsafe_allow_html=True)
 
         if res["type"] == "text":
-
-            st.markdown("""
-            <div class="result-box">
-                <div style="padding: 1rem; border-radius: 8px; background: #f8fafd;">
-                    <pre style="margin: 0; color: #0B1F3A; white-space: pre-wrap; word-wrap: break-word; font-size: 0.9rem;">""", unsafe_allow_html=True)
-            
-            st.text(res["output"])
-            
-            st.markdown("""
-                    </pre>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            out = res.get("output", "")
+            # basic sanitize: strip HTML tags to avoid raw HTML rendering
+            import re
+            clean = re.sub(r"<[^>]+>", "", out)
+            # render as markdown (code fences if multi-line)
+            if "\n" in clean:
+                st.markdown("**Result**")
+                st.markdown(f"```{clean}```")
+            else:
+                st.markdown("**Result**")
+                st.markdown(clean)
 
         elif res["type"] == "dataframe":
 

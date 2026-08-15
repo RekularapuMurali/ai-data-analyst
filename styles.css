@@ -1,660 +1,729 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+/* ============================================================
+   AI DATA ANALYST DASHBOARD — WHITE & PURPLE THEME
+   Enterprise dashboard aesthetic (Power BI / Databricks / Notion AI)
+   ============================================================ */
 
-/* ========================================
-   COLOR VARIABLES & GLOBAL STYLES
-   ======================================== */
-
+/* ------------------------------------------------------------
+   1. THEME VARIABLES
+   ------------------------------------------------------------ */
 :root {
-    --navy-dark: #0B1F3A;
-    --navy-med: #1a3a5c;
-    --navy-light: #2c5aa0;
-    --navy-accent: #3b7dd9;
-    --navy-lighter: #4a90e2;
-    --bg-primary: #f8fafd;
-    --bg-secondary: #ffffff;
-    --text-primary: #0B1F3A;
-    --text-secondary: #5a6b85;
-    --text-light: #8492a6;
-    --border-color: #e5eaf2;
-    --shadow-sm: 0 2px 8px rgba(11, 31, 58, 0.06);
-    --shadow-md: 0 4px 16px rgba(11, 31, 58, 0.1);
-    --shadow-lg: 0 12px 32px rgba(11, 31, 58, 0.12);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Core palette */
+  --bg-base: #FAF9FF;
+  --card-bg: #FFFFFF;
+  --sidebar-bg: #17102B;
+  --sidebar-bg-elevated: #241A42;
+
+  --primary: #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-light: #F3EEFF;
+  --primary-soft: rgba(124, 58, 237, 0.06);
+  --primary-ring: rgba(124, 58, 237, 0.16);
+  --accent: #A78BFA;
+
+  --text-main: #1E1533;
+  --text-secondary: #6B6480;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-soft: rgba(255, 255, 255, 0.86);
+  --text-on-dark-faint: rgba(255, 255, 255, 0.60);
+
+  --border: #E7E1F5;
+  --border-on-dark: rgba(255, 255, 255, 0.14);
+
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.08);
+  --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.08);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.08);
+
+  /* Elevation (violet-tinted, not neutral gray, for a cohesive theme) */
+  --shadow-light: 0 10px 30px rgba(88, 28, 135, 0.08);
+  --shadow-soft: 0 10px 26px rgba(88, 28, 135, 0.14);
+  --shadow-button: 0 10px 22px rgba(124, 58, 237, 0.22);
+  --shadow-button-hover: 0 14px 30px rgba(124, 58, 237, 0.28);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+
+  /* Motion */
+  --transition-fast: all 160ms ease;
+  --transition-medium: all 220ms ease;
+
+  /* Type */
+  --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-html, body, [class*="css"] {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+/* ------------------------------------------------------------
+   2. GLOBAL RESET / BASE STYLES
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-.stApp {
-    background: linear-gradient(135deg, #f8fafd 0%, #f0f4fa 100%);
-    color: var(--text-primary);
+html,
+body {
+  font-family: var(--font-base);
+  color: var(--text-main);
+  background-color: var(--bg-base);
 }
 
-/* ========================================
-   CONTAINER & LAYOUT
-   ======================================== */
-
-.block-container {
-    padding-top: 2.5rem;
-    padding-bottom: 2.5rem;
-    max-width: 1600px;
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
-/* Better responsive padding */
-@media (max-width: 1024px) {
-    .block-container {
-        max-width: 100%;
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-    }
+a {
+  color: var(--primary);
+  text-decoration: none;
 }
 
-@media (max-width: 640px) {
-    .block-container {
-        padding-left: 1rem;
-        padding-right: 1rem;
-        padding-top: 1.5rem;
-        padding-bottom: 1.5rem;
-    }
+/* Streamlit's main content column: comfortable margins + entrance fade */
+[data-testid="stAppViewContainer"] .main .block-container {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+  max-width: 1280px;
+  animation: fadeIn 320ms ease;
 }
 
-/* ========================================
-   SIDEBAR STYLING
-   ======================================== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   3. PREMIUM HEADER
+   ------------------------------------------------------------ */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.75rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-light);
+  position: relative;
+  overflow: hidden;
+}
+
+/* thin signature accent line along the top edge — restrained, not a full gradient wash */
+.app-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+}
+
+.app-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.app-header-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.app-header-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+}
+
+/* ------------------------------------------------------------
+   4. SIDEBAR
+   ------------------------------------------------------------ */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0B1F3A 0%, #1a3a5c 50%, #2c5aa0 100%);
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 4px 0 20px rgba(11, 31, 58, 0.15);
+  background-color: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--border-on-dark) !important;
+  color: var(--text-on-dark) !important;
+  padding-top: 1.8rem;
 }
 
-[data-testid="stSidebar"] {
-    padding-top: 2rem;
+.sidebar-brand {
+  color: var(--text-on-dark) !important;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: 0 0.25rem;
 }
 
-[data-testid="stSidebar"] * {
-    color: white !important;
+.sidebar-tagline {
+  color: var(--text-on-dark-faint) !important;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.25rem 0.5rem;
 }
 
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] h4 {
-    color: white !important;
-    margin-bottom: 0.5rem;
+[data-testid="stSidebar"] h4,
+[data-testid="stSidebar"] .stMarkdownContainer {
+  color: var(--text-on-dark) !important;
 }
 
-[data-testid="stSidebar"] .stCheckbox label,
-[data-testid="stSidebar"] .stTextInput label,
-[data-testid="stSidebar"] .stSelectbox label {
-    color: rgba(255, 255, 255, 0.85) !important;
-    font-size: 0.9rem !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.3px;
-}
-
-[data-testid="stSidebar"] input,
-[data-testid="stSidebar"] select {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
-    border-radius: 12px !important;
-    color: white !important;
-    font-size: 0.95rem;
-    transition: var(--transition) !important;
-}
-
-[data-testid="stSidebar"] input:focus,
-[data-testid="stSidebar"] select:focus {
-    background: rgba(255, 255, 255, 0.18) !important;
-    border-color: rgba(255, 255, 255, 0.4) !important;
-    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3) !important;
-}
-
-[data-testid="stSidebar"] input::placeholder {
-    color: rgba(255, 255, 255, 0.5) !important;
-}
-
-[data-testid="stSidebar"] .stCheckbox {
-    margin-bottom: 1rem;
+[data-testid="stSidebar"] .stMarkdownContainer p,
+[data-testid="stSidebar"] .stMarkdownContainer div {
+  color: var(--text-on-dark-soft) !important;
 }
 
 [data-testid="stSidebar"] hr {
-    border-color: rgba(255, 255, 255, 0.15);
-    margin: 1.5rem 0;
+  border-color: var(--border-on-dark) !important;
+  margin: 1.25rem 0 !important;
 }
 
+.sidebar-section-label {
+  color: var(--text-on-dark-faint) !important;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+  padding: 0 0.25rem;
+}
 
-/* ========================================
-   HEADER & TYPOGRAPHY
-   ======================================== */
+.sidebar-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-on-dark-soft);
+}
 
+.sidebar-steps li {
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: var(--text-on-dark-soft);
+}
+
+.sidebar-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Sidebar form labels */
+[data-testid="stSidebar"] .stCheckbox label,
+[data-testid="stSidebar"] .stTextInput label,
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stTextArea label {
+  color: var(--text-on-dark-soft) !important;
+  font-weight: 600 !important;
+}
+
+/* Sidebar inputs */
+[data-testid="stSidebar"] input,
+[data-testid="stSidebar"] textarea,
+[data-testid="stSidebar"] select {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--border-on-dark) !important;
+  color: var(--text-on-dark) !important;
+  border-radius: var(--radius) !important;
+  padding: 0.85rem 1rem !important;
+  transition: var(--transition-medium) !important;
+}
+
+[data-testid="stSidebar"] input::placeholder,
+[data-testid="stSidebar"] textarea::placeholder {
+  color: var(--text-on-dark-faint) !important;
+}
+
+[data-testid="stSidebar"] input:focus,
+[data-testid="stSidebar"] textarea:focus,
+[data-testid="stSidebar"] select:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.18) !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+/* Sidebar checkboxes */
+[data-testid="stSidebar"] .stCheckbox input[type="checkbox"] {
+  accent-color: var(--accent) !important;
+  border-radius: 4px !important;
+}
+
+/* Sidebar buttons — ghost style, distinct from the primary CTA buttons */
+[data-testid="stSidebar"] .stButton > button {
+  background: transparent !important;
+  border: 1px solid var(--border-on-dark) !important;
+  color: var(--text-on-dark) !important;
+  border-radius: var(--radius) !important;
+  padding: 0.8rem 1rem !important;
+  box-shadow: none !important;
+  transition: var(--transition-medium) !important;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover {
+  background: rgba(167, 139, 250, 0.14) !important;
+  border-color: var(--accent) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ------------------------------------------------------------
+   5. CARD / CONTAINER UTILITIES
+   ------------------------------------------------------------ */
+.card,
+.metric-card,
+.result-box,
+[data-testid="stFileUploader"],
+[data-testid="stExpander"] {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-light) !important;
+  transition: var(--transition-medium) !important;
+}
+
+.card:hover,
+.metric-card:hover,
+.result-box:hover,
+[data-testid="stFileUploader"]:hover,
+[data-testid="stExpander"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft) !important;
+  border-color: rgba(124, 58, 237, 0.28) !important;
+}
+
+/* ------------------------------------------------------------
+   6. TYPOGRAPHY
+   ------------------------------------------------------------ */
 .main-title {
-    font-family: 'Playfair Display', serif;
-    color: var(--navy-dark);
-    font-size: 3.5rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #0B1F3A 0%, #2c5aa0 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  font-family: var(--font-base);
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--text-main);
 }
 
 .subtitle {
-    color: var(--text-secondary);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
-    font-weight: 600;
-    word-spacing: 0.2em;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-top: 0.35rem;
+  line-height: 1.6;
 }
 
 .section-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--navy-dark);
-    margin-bottom: 1.5rem;
-    letter-spacing: -0.3px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.02em;
 }
 
-/* ========================================
-   METRIC CARDS
-   ======================================== */
-
-.metric-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%);
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
-    transition: var(--transition);
-    position: relative;
-    overflow: hidden;
+.section-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.1rem;
+  line-height: 1.6;
 }
 
-.metric-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, #2c5aa0, #3b7dd9);
-    opacity: 0;
-    transition: var(--transition);
-}
-
-.metric-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--navy-light);
-}
-
-.metric-card:hover::before {
-    opacity: 1;
-}
-
-.metric-value {
-    font-size: 2.25rem;
-    font-weight: 800;
-    color: var(--navy-dark);
-    margin-bottom: 0.5rem;
-    letter-spacing: -1px;
-}
-
-.metric-label {
-    color: var(--text-light);
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-weight: 600;
-}
-
-/* ========================================
-   BUTTONS & INTERACTIVE
-   ======================================== */
-
+/* ------------------------------------------------------------
+   7. BUTTONS
+   ------------------------------------------------------------ */
 .stButton > button {
-    width: 100%;
-    background: linear-gradient(135deg, #2c5aa0 0%, #3b7dd9 100%) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 14px !important;
-    padding: 0.9rem 1.4rem !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
-    transition: var(--transition) !important;
-    box-shadow: 0 4px 16px rgba(44, 90, 160, 0.2) !important;
-    letter-spacing: 0.3px;
-    position: relative;
-    overflow: hidden;
-}
-
-.stButton > button::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
+  width: 100% !important;
+  background: var(--primary) !important;
+  color: var(--text-on-dark) !important;
+  border: none !important;
+  border-radius: var(--radius) !important;
+  padding: 0.85rem 1rem !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  box-shadow: var(--shadow-button) !important;
+  transition: var(--transition-medium) !important;
 }
 
 .stButton > button:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(135deg, #3b7dd9, #4a90e2) !important;
-    box-shadow: 0 8px 24px rgba(44, 90, 160, 0.35) !important;
+  background: var(--primary-hover) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-button-hover) !important;
 }
 
 .stButton > button:active {
-    transform: translateY(0px);
+  transform: translateY(0) !important;
 }
 
-/* ========================================
-   INPUT FIELDS
-   ======================================== */
+.stButton > button:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
 
+/* Download button reads as a secondary action */
+[data-testid="stDownloadButton"] > button {
+  background: var(--card-bg) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  box-shadow: none !important;
+}
+
+[data-testid="stDownloadButton"] > button:hover {
+  background: var(--primary-light) !important;
+}
+
+/* ------------------------------------------------------------
+   8. INPUTS (text / textarea / select)
+   ------------------------------------------------------------ */
 .stTextInput input,
 .stTextArea textarea,
 [data-testid="stSelectbox"] > div > div > div {
-    border-radius: 12px !important;
-    border: 1.5px solid var(--border-color) !important;
-    background: white !important;
-    color: var(--text-primary) !important;
-    font-size: 0.95rem;
-    padding: 0.9rem 1rem !important;
-    transition: var(--transition) !important;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text-main) !important;
+  padding: 0.95rem 1rem !important;
+  transition: border-color 200ms ease, box-shadow 200ms ease !important;
 }
 
 .stTextInput input::placeholder,
 .stTextArea textarea::placeholder {
-    color: var(--text-light) !important;
+  color: var(--text-secondary) !important;
 }
 
-.stTextArea textarea:focus,
 .stTextInput input:focus,
+.stTextArea textarea:focus,
 [data-testid="stSelectbox"] > div > div > div:focus {
-    border: 1.5px solid var(--navy-light) !important;
-    box-shadow: 0 0 0 4px rgba(44, 90, 160, 0.1) !important;
-    background: #f8fbff !important;
+  outline: none !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px var(--primary-ring) !important;
 }
 
+label,
+.stSelectbox label,
 .stTextInput label,
-.stTextArea label,
-[data-testid="stSelectbox"] label {
-    color: var(--text-primary) !important;
-    font-weight: 600 !important;
-    margin-bottom: 0.5rem !important;
-    font-size: 0.95rem;
+.stTextArea label {
+  color: var(--text-main) !important;
+  font-weight: 600 !important;
+  font-size: 0.88rem !important;
 }
 
-/* ========================================
-   FILE UPLOADER
-   ======================================== */
-
+/* ------------------------------------------------------------
+   9. FILE UPLOADER
+   ------------------------------------------------------------ */
 [data-testid="stFileUploader"] {
-    background: linear-gradient(135deg, #f8fafd 0%, #f0f4fa 100%);
-    border: 2.5px dashed var(--navy-light);
-    border-radius: 18px;
-    padding: 2.5rem;
-    transition: var(--transition);
+  border: 1.5px dashed rgba(124, 58, 237, 0.35) !important;
+  background: var(--primary-light) !important;
+  color: var(--text-main) !important;
+  padding: 1.6rem !important;
+  border-radius: var(--radius-lg) !important;
+  transition: border-color 200ms ease, background 200ms ease !important;
 }
 
 [data-testid="stFileUploader"]:hover {
-    background: linear-gradient(135deg, #f0f4fa 0%, #e8ecf5 100%);
-    border-color: var(--navy-accent);
+  border-color: var(--primary) !important;
+  background: #EEE4FF !important;
 }
 
-[data-testid="stFileUploader"] label {
-    font-weight: 600;
-    color: var(--text-primary);
+[data-testid="stFileUploader"] section {
+  background: transparent !important;
+  border: none !important;
 }
 
-/* ========================================
-   DATA FRAME & TABLES
-   ======================================== */
+[data-testid="stFileUploaderDropzoneInstructions"] svg {
+  fill: var(--primary) !important;
+}
 
+[data-testid="stFileUploader"] button {
+  background: var(--card-bg) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+[data-testid="stFileUploader"] button:hover {
+  background: var(--primary) !important;
+  color: var(--text-on-dark) !important;
+}
+
+/* ------------------------------------------------------------
+   10. METRIC CARDS
+   ------------------------------------------------------------ */
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 1.35rem !important;
+  min-height: 122px;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+  opacity: 0.85;
+}
+
+.metric-value {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.metric-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------
+   11. RESULT BOXES
+   ------------------------------------------------------------ */
+.result-box {
+  padding: 1.3rem 1.45rem !important;
+  margin-bottom: 1rem;
+  line-height: 1.7;
+  color: var(--text-main);
+}
+
+.result-box strong,
+.result-box b {
+  color: var(--text-main);
+}
+
+.panel-heading {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+  margin-bottom: 1.1rem;
+}
+
+/* Accent variant used for the "Active Query" card */
+.result-box--accent {
+  border-left: 4px solid var(--primary) !important;
+  background: linear-gradient(180deg, var(--primary-soft) 0%, var(--card-bg) 60%) !important;
+}
+
+.eyebrow-label {
+  font-size: 0.78rem;
+  color: var(--primary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.active-query-text {
+  margin-top: 0.75rem;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+/* Suggested-prompt buttons: left-aligned, quieter than the primary CTA */
+[data-testid="column"]:has(.result-box) .stButton > button {
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  font-weight: 500 !important;
+  font-size: 0.85rem !important;
+  padding: 0.6rem 0.85rem !important;
+  margin-bottom: 0.45rem !important;
+}
+
+[data-testid="column"]:has(.result-box) .stButton > button:hover {
+  background: var(--primary-light) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+  transform: translateX(2px) !important;
+}
+
+/* ------------------------------------------------------------
+   12. DATAFRAME / TABLE STYLING
+   ------------------------------------------------------------ */
 [data-testid="stDataFrame"] {
-    border-radius: 16px !important;
-    overflow: hidden;
-    border: 1px solid var(--border-color) !important;
-    box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-light) !important;
 }
 
-[data-testid="stDataFrame"] > div > div > table {
-    border-collapse: collapse;
+[data-testid="stDataFrame"] table {
+  border-collapse: collapse;
+  width: 100%;
 }
 
 [data-testid="stDataFrame"] th {
-    background: linear-gradient(135deg, #2c5aa0 0%, #3b7dd9 100%);
-    color: white !important;
-    font-weight: 700 !important;
-    padding: 1rem !important;
-    border-bottom: 2px solid rgba(44, 90, 160, 0.2);
+  position: sticky;
+  top: 0;
+  background: var(--primary-light) !important;
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 0.9rem !important;
+  z-index: 2;
 }
 
 [data-testid="stDataFrame"] td {
-    padding: 0.9rem 1rem;
-    border-bottom: 1px solid #f0f4fa;
+  padding: 0.9rem !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-main) !important;
 }
 
 [data-testid="stDataFrame"] tr:hover td {
-    background: #f8fafd;
-    transition: var(--transition);
+  background: var(--primary-soft) !important;
 }
 
-/* ========================================
-   EXPANDER & COLLAPSE
-   ======================================== */
-
+/* ------------------------------------------------------------
+   13. EXPANDERS (Dataset Preview)
+   ------------------------------------------------------------ */
 [data-testid="stExpander"] {
-    border-radius: 14px !important;
-    border: 1px solid var(--border-color) !important;
-    background: white !important;
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-light) !important;
+  margin-bottom: 1rem !important;
+  overflow: hidden;
 }
 
 [data-testid="stExpander"] summary {
-    background: linear-gradient(135deg, #f8fafd 0%, #f0f4fa 100%);
-    color: var(--text-primary) !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem;
-    padding: 1.2rem !important;
-    cursor: pointer;
-    transition: var(--transition);
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+  padding: 1rem 1.15rem !important;
+  border-radius: 14px !important;
+  transition: var(--transition-fast) !important;
 }
 
 [data-testid="stExpander"] summary:hover {
-    background: linear-gradient(135deg, #f0f4fa 0%, #e8ecf5 100%);
+  background: var(--primary-light) !important;
 }
 
-/* ========================================
-   ALERTS & MESSAGES
-   ======================================== */
-
-.stSuccess, .stInfo, .stError, .stWarning {
-    border-radius: 14px !important;
-    border-left: 5px solid !important;
-    padding: 1rem 1.2rem !important;
-    margin-bottom: 1rem !important;
+[data-testid="stExpander"] svg {
+  color: var(--primary) !important;
 }
 
-.stSuccess {
-    background: #e8f5e9 !important;
-    border-left-color: #4caf50 !important;
-    color: #1b5e20 !important;
-}
-
+/* ------------------------------------------------------------
+   14. ALERTS
+   ------------------------------------------------------------ */
+.stSuccess,
+.stInfo,
+.stWarning,
 .stError {
-    background: #ffebee !important;
-    border-left-color: #f44336 !important;
-    color: #b71c1c !important;
+  border-radius: var(--radius) !important;
+  padding: 1rem !important;
+  margin-bottom: 1rem !important;
+  background: var(--card-bg) !important;
+  border-left: 4px solid transparent !important;
+  box-shadow: var(--shadow-light) !important;
+  color: var(--text-main) !important;
 }
 
-.stInfo {
-    background: #e3f2fd !important;
-    border-left-color: #2196f3 !important;
-    color: #0d47a1 !important;
-}
+.stSuccess { border-left-color: var(--success) !important; background: linear-gradient(90deg, var(--success-soft), var(--card-bg) 12%) !important; }
+.stWarning { border-left-color: var(--warning) !important; background: linear-gradient(90deg, var(--warning-soft), var(--card-bg) 12%) !important; }
+.stError   { border-left-color: var(--danger)  !important; background: linear-gradient(90deg, var(--danger-soft),  var(--card-bg) 12%) !important; }
+.stInfo    { border-left-color: var(--primary) !important; background: linear-gradient(90deg, var(--primary-soft), var(--card-bg) 12%) !important; }
 
-.stWarning {
-    background: #fff3e0 !important;
-    border-left-color: #ff9800 !important;
-    color: #e65100 !important;
-}
-
-/* ========================================
-   RESULT BOX
-   ======================================== */
-
-.result-box {
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%);
-    border-radius: 16px;
-    padding: 1.5rem;
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.result-box:hover {
-    box-shadow: var(--shadow-md);
-    border-color: var(--navy-light);
-}
-
-.result-box-title {
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: var(--navy-dark);
-    font-size: 1.1rem;
-    letter-spacing: -0.3px;
-}
-
-/* ========================================
-   CODE & MONOSPACE
-   ======================================== */
-
-code {
-    background: #f0f4fa;
-    color: #2c5aa0;
-    padding: 0.2rem 0.5rem;
-    border-radius: 6px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.9rem;
-}
-
-pre {
-    background: #1a1f2e;
-    color: #e0e7ff;
-    padding: 1.2rem;
-    border-radius: 12px;
-    overflow-x: auto;
-    border: 1px solid rgba(44, 90, 160, 0.2);
-}
-
-/* ========================================
-   SCROLL & SCROLLBAR
-   ======================================== */
-
+/* ------------------------------------------------------------
+   15. SCROLLBARS
+   ------------------------------------------------------------ */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #f8fafd;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #2c5aa0, #3b7dd9);
-    border-radius: 10px;
-    transition: var(--transition);
+  background: rgba(124, 58, 237, 0.25);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #1a3a5c, #2c5aa0);
+  background: rgba(124, 58, 237, 0.4);
 }
 
-/* ========================================
-   RESPONSIVE DESIGN
-   ======================================== */
-
+/* ------------------------------------------------------------
+   16. RESPONSIVE ADJUSTMENTS
+   ------------------------------------------------------------ */
 @media (max-width: 1024px) {
-    .main-title {
-        font-size: 2.5rem;
-    }
+  .main-title {
+    font-size: 2.2rem;
+  }
 
-    .section-title {
-        font-size: 1.3rem;
-    }
-
-    .metric-value {
-        font-size: 1.8rem;
-    }
-
-    .stButton > button {
-        padding: 0.8rem 1.2rem !important;
-        font-size: 0.9rem !important;
-    }
+  .app-header-title {
+    font-size: 1.4rem;
+  }
 }
 
 @media (max-width: 768px) {
-    .main-title {
-        font-size: 2rem;
-    }
+  .main-title {
+    font-size: 1.9rem;
+  }
 
-    .subtitle {
-        font-size: 0.75rem;
-    }
+  .app-header {
+    flex-wrap: wrap;
+    padding: 1rem;
+  }
 
-    .section-title {
-        font-size: 1.1rem;
-        margin-bottom: 1rem;
-    }
-
-    .metric-card {
-        padding: 1.2rem;
-    }
-
-    .metric-value {
-        font-size: 1.5rem;
-    }
-
-    .metric-label {
-        font-size: 0.75rem;
-    }
-
-    [data-testid="stDataFrame"] th {
-        padding: 0.8rem 0.5rem !important;
-        font-size: 0.85rem;
-    }
-
-    [data-testid="stDataFrame"] td {
-        padding: 0.7rem 0.5rem;
-        font-size: 0.85rem;
-    }
-
-    .stTextInput input,
-    .stTextArea textarea,
-    [data-testid="stSelectbox"] > div > div > div {
-        padding: 0.7rem 0.8rem !important;
-        font-size: 0.9rem;
-    }
-
-    [data-testid="stFileUploader"] {
-        padding: 1.5rem;
-    }
+  .metric-card {
+    min-height: 100px;
+    padding: 1rem !important;
+  }
 }
 
 @media (max-width: 640px) {
-    .main-title {
-        font-size: 1.5rem;
-    }
+  .main-title {
+    font-size: 1.65rem;
+  }
 
-    .metric-card {
-        padding: 1rem;
-    }
+  .app-header-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+  }
 
-    .metric-value {
-        font-size: 1.25rem;
-    }
+  .app-header-title {
+    font-size: 1.2rem;
+  }
 
-    .result-box {
-        padding: 1rem;
-    }
-
-    .stButton > button {
-        padding: 0.7rem 1rem !important;
-        font-size: 0.85rem !important;
-    }
-
-    [data-testid="stSidebar"] {
-        width: 100% !important;
-    }
+  .stTextInput input,
+  .stTextArea textarea,
+  .stButton > button {
+    padding: 0.75rem 0.9rem !important;
+  }
 }
-
-/* ========================================
-   ANIMATION & TRANSITIONS
-   ======================================== */
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.metric-card {
-    animation: fadeIn 0.4s ease-out;
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-[data-testid="stSidebar"] {
-    animation: slideInLeft 0.5s ease-out;
-}
-
-/* ========================================
-   ACCESSIBILITY & UTILITIES
-   ======================================== */
-
-a {
-    color: var(--navy-light);
-    text-decoration: none;
-    font-weight: 600;
-    transition: var(--transition);
-}
-
-a:hover {
-    color: var(--navy-accent);
-    text-decoration: underline;
-}
-
-/* Focus states for keyboard navigation */
-*:focus-visible {
-    outline: 2px solid var(--navy-light);
-    outline-offset: 2px;
-}
-
-/* Selection highlight */
-::selection {
-    background: var(--navy-light);
-    color: white;
-}
-
-/* Utility classes for common patterns */
-.text-center {
-    text-align: center;
-}
-
-.text-muted {
-    color: var(--text-light);
-}
-
-.font-bold {
-    font-weight: 700;
-}
-
-.rounded-lg {
-    border-radius: 12px;
-}
-

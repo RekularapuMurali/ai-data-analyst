@@ -3,6 +3,8 @@ import tempfile
 import subprocess
 from pathlib import Path
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")  # headless backend, required for Streamlit server environments
 import matplotlib.pyplot as plt
 import numpy as np
 import textwrap
@@ -193,7 +195,7 @@ def prompt_to_code(prompt: str, df: pd.DataFrame):
     # Scatter plot
     if "scatter plot comparing" in p and "vs" in p:
         import re
-        m = re.search(r"'([^']+)' \\(x\\) vs '([^']+)' \\(y\\)", prompt)
+        m = re.search(r"'([^']+)' \(x\) vs '([^']+)' \(y\)", prompt)
         if m:
             xcol, ycol = m.group(1), m.group(2)
             code = textwrap.dedent(f"""
@@ -296,8 +298,12 @@ def run_code(df: pd.DataFrame, code: str):
     stdout_buf = io.StringIO()
     sys.stdout = stdout_buf
     try:
-        # run
-        exec(code, {}, local_ns)
+        # run — use a single namespace for globals+locals so that list/dict
+        # comprehensions inside the executed code (e.g. the "summarize" snippet)
+        # can resolve names like `df`. Passing separate globals/locals dicts to
+        # exec() causes comprehensions to raise NameError, since they resolve
+        # free variables via the globals dict, not a distinct locals dict.
+        exec(code, local_ns)
         # first, if plotting occurred (plt has a current figure), save it
         # If code created result_img_path variable, prefer it
         if "result_img_path" in local_ns and local_ns["result_img_path"]:
@@ -326,6 +332,8 @@ def run_code(df: pd.DataFrame, code: str):
         return {"type": "text", "output": f"Execution error: {e}"}
     finally:
         sys.stdout = old_stdout
+        # avoid leaking figures into the next run if exec raised mid-plot
+        plt.close("all")
 
 #  The LLM Connector
 def ask_llm(prompt: str, model: str = "llama3.1", timeout: int = 60) -> str:
@@ -346,4 +354,3 @@ def ask_llm(prompt: str, model: str = "llama3.1", timeout: int = 60) -> str:
         return "[LLM-missing] ollama not found on PATH."
     except Exception as e:
         return f"[LLM-failed] {e}"
-
